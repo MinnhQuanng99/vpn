@@ -3,11 +3,11 @@
   "rewrites": [
     {
       "source": "/guide-vpn-tech",
-      "destination": "/huong_dan_cai_dat_netbird.html"
+      "destination": "/index.html"
     },
     {
       "source": "/guide-vpn-tech/",
-      "destination": "/huong_dan_cai_dat_netbird.html"
+      "destination": "/index.html"
     }
   ],
   "headers": [
