@@ -1,4 +1,15 @@
 {
+  "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/guide-vpn-tech",
+      "destination": "/huong_dan_cai_dat_netbird.html"
+    },
+    {
+      "source": "/guide-vpn-tech/",
+      "destination": "/huong_dan_cai_dat_netbird.html"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
