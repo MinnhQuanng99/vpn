@@ -8,13 +8,24 @@
     {
       "source": "/guide-vpn-tech/",
       "destination": "/index.html"
+    },
+    {
+      "source": "/guide-vpn-office",
+      "destination": "/guide-vpn-office/index.html"
+    },
+    {
+      "source": "/guide-vpn-office/",
+      "destination": "/guide-vpn-office/index.html"
     }
   ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
       ]
     }
   ]
