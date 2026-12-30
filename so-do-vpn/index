@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sơ đồ cụm VPN</title>
+<meta name="claude:search" content="Sơ đồ mạng và báo cáo kiểm tra cụm VPN NetBird hai cụm DC và cloud: đường đi của người dùng, nguyên nhân không vào được trang admin, số đo độ trễ và phương án sửa. Trang đọc, nền trắng, một sơ đồ lớn ở đầu. Còn gọi là network diagram, topology, audit report.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#f1f3f5);--mut:light-dark(#4d5863,#a9b4bf);--line:light-dark(#c9d0d6,#3a444e);--box:light-dark(#fff,#1b2229);--pan:light-dark(#f1f3f4,#151b21);--bad:light-dark(#c4221f,#ff7b72);--key:#ffd84a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.08;margin:0 0 12px;max-width:24ch}
+h2{font-size:clamp(23px,2.6vw,30px);line-height:1.15;margin:0 0 14px}
+h3{font-size:17px;margin:0 0 4px}
+p{max-width:70ch;margin:0 0 12px}
+.mut{color:var(--mut)}small{font-size:14px;color:var(--mut)}
+.scroll{overflow-x:auto}figure{margin:20px 0 0}figcaption{font-size:14px;color:var(--mut);margin-top:8px;max-width:90ch}
+svg{display:block;width:100%;min-width:980px;height:auto;font-family:inherit}
+svg text{fill:var(--ink);font-size:13px}svg .t{font-size:15px;font-weight:700}svg .m{fill:var(--mut);font-size:12.5px}
+svg .b{fill:var(--box);stroke:var(--ink);stroke-width:1.4}svg .p{fill:var(--pan);stroke:var(--line)}
+svg .k{fill:var(--key);stroke:#101418}svg .kt{fill:#101418}
+svg path{fill:none;stroke:var(--ink);stroke-width:1.8}svg .c{stroke:var(--mut);stroke-dasharray:5 4;stroke-width:1.5}svg .r{stroke:var(--bad);stroke-width:2.4}svg .rt{fill:var(--bad);font-weight:700}
+.alt{background:var(--pan)}
+.path{border-top:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) minmax(0,1.2fr);gap:6px 24px}
+.no{color:var(--bad);font-weight:700}.yes{font-weight:700}
+.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:4px 14px;align-items:center;margin-bottom:14px}
+.bar div div{height:20px;display:flex;align-items:center;font-size:14px;white-space:nowrap;margin:2px 0}
+.bar i{display:block;height:100%;background:var(--ink);margin-right:8px}.bar .d i{background:var(--key);outline:1px solid #101418}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 48px}
+ol{padding-left:22px;margin:0}li{margin-bottom:20px;max-width:78ch;padding-left:6px}li::marker{font-weight:700}
+code,pre{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace}code{overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--box);border:1px solid var(--line);padding:12px;margin:8px 0}
+ul{padding-left:20px;margin:0}ul li{margin-bottom:8px;padding-left:0}
+@media(max-width:720px){.path,.two{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<section class="band"><div class="in">
+<h1>Có hai cụm NetBird, mỗi cụm cấp quyền admin riêng</h1>
+<p>Thiết bị chỉ vào được <b>admin.vntrip.vn</b> khi tài khoản thuộc đúng nhóm của cụm mà nó đang kết nối. Nếu không, nó đi thẳng ra internet và bị Cloudflare chặn.</p>
+<small>Kiểm tra chỉ đọc, 20:48 đến 21:36 ngày 29/12/2026. Không có thay đổi nào trên server.</small>
+<figure><div class="scroll">
+<svg viewBox="0 -28 1210 820" role="img" aria-label="Sơ đồ hai cụm NetBird DC và cloud, dùng chung authentik và PostgreSQL, và các đường đi tới admin, LAN và internet">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><polygon points="0,0 10,5 0,10" fill="context-stroke"/></marker></defs>
+<rect class="p" x="250" y="30" width="610" height="530" rx="6"/><text class="t" x="266" y="54">Cụm DC, 172.16.8.0/24 và 125.212.204.0/27</text>
+<rect class="p" x="250" y="600" width="610" height="180" rx="6"/><text class="t" x="540" y="626">Cụm cloud, một VM 14.225.165.120</text>
+<path class="r" d="M115 190V2H1060V186" marker-end="url(#a)"/><text class="rt" x="270" y="-8">User cụm DC không có nhóm EXIT-IP-21: đi thẳng, Cloudflare trả 403</text>
+<path class="c" d="M210 208H235V120H276" marker-end="url(#a)"/>
+<path class="c" d="M450 120H476" marker-end="url(#a)"/><path class="c" d="M650 120H676" marker-end="url(#a)"/>
+<path class="c" d="M365 80V68H760V76" marker-end="url(#a)"/>
+<path d="M210 268H476" marker-end="url(#a)"/><path d="M350 268V378H476" marker-end="url(#a)"/><path d="M350 378V488H476" marker-end="url(#a)"/>
+<text x="360" y="261">trang web nội bộ</text><text x="360" y="371">dịch vụ LAN</text><text x="360" y="481">toàn bộ internet</text>
+<path d="M710 262H895V225H936" marker-end="url(#a)"/><path d="M710 284H880V335H936" marker-end="url(#a)"/>
+<path d="M1060 262V296" marker-end="url(#a)"/>
+<path d="M710 378H840V432H936" marker-end="url(#a)"/><path d="M710 488H840V522H936" marker-end="url(#a)"/>
+<path class="r" stroke-dasharray="5 4" d="M440 650V580H790V164" marker-end="url(#a)"/><text class="rt" x="452" y="596">DB qua internet, 27 ms, không mã hoá</text>
+<path class="c" d="M210 690H276" marker-end="url(#a)"/><path d="M115 730V758H635V734" marker-end="url(#a)"/><text x="270" y="752">trang web nội bộ</text>
+<path d="M750 690H1196V225H1184" marker-end="url(#a)"/><text x="880" y="683">admin, admin-v3, bi, redash, report</text>
+<g><rect class="b" x="20" y="190" width="190" height="92"/><text class="t" x="34" y="216">User cụm DC</text><text x="34" y="238">vpn-dc.vntrip.vn</text><text class="m" x="34" y="260">42 thiết bị</text></g>
+<g><rect class="b" x="20" y="646" width="190" height="84"/><text class="t" x="34" y="672">User cụm cloud</text><text x="34" y="693">vpn.vntrip.vn</text><text class="m" x="34" y="714">67 thiết bị</text></g>
+<g><rect class="b" x="280" y="80" width="170" height="80"/><text class="t" x="292" y="103">netbird-dc</text><text x="292" y="124">172.16.8.33</text><text x="292" y="144">125.212.204.11</text></g>
+<g><rect class="b" x="480" y="80" width="170" height="80"/><text class="t" x="492" y="103">authentik, 2 node</text><text x="492" y="124">172.16.8.36, .39</text><text class="m" x="492" y="144">đăng nhập, nhóm</text></g>
+<g><rect class="b" x="680" y="80" width="160" height="80"/><text class="t" x="692" y="103">PostgreSQL</text><text x="692" y="124">172.16.8.31</text><text x="692" y="144">125.212.204.15</text></g>
+<g><rect class="k" x="480" y="230" width="230" height="76"/><text class="t kt" x="492" y="252">gw01, exit-node-21</text><text class="kt" x="492" y="273">172.16.8.53, 125.212.204.21</text><text class="kt" x="492" y="293">web gateway duy nhất</text></g>
+<g><rect class="b" x="480" y="340" width="230" height="76"/><text class="t" x="492" y="362">gateway-vpn-01 và 02</text><text x="492" y="383">172.16.8.156 và máy thứ hai</text><text class="m" x="492" y="403">ra internet qua 125.212.204.17</text></g>
+<g><rect class="b" x="480" y="450" width="230" height="76"/><text class="t" x="492" y="472">gw02, exit-node-16</text><text x="492" y="493">172.16.8.106, 125.212.204.16</text><text class="m" x="492" y="513">Ubuntu 18.04, kèm VPN cũ</text></g>
+<g><rect class="b" x="280" y="650" width="200" height="80"/><text class="t" x="292" y="674">netbird-cloud</text><text class="m" x="292" y="695">quản lý, relay, STUN</text><text class="m" x="292" y="715">chung VM với docmost, ES</text></g>
+<g><rect class="k" x="520" y="650" width="230" height="80"/><text class="t kt" x="532" y="674">cloud gateway</text><text class="kt" x="532" y="695">nhóm OFFICE-ADMIN vào admin</text><text class="kt" x="532" y="715">web gateway duy nhất</text></g>
+<g><rect class="b" x="940" y="190" width="240" height="70"/><text class="t" x="952" y="214">Cloudflare (Singapore)</text><text x="952" y="235">admin.vntrip.vn</text><text class="m" x="952" y="252">chỉ cho IP gateway vào</text></g>
+<g><rect class="b" x="940" y="300" width="240" height="72"/><text class="t" x="952" y="324">Web gốc 125.212.204.10</text><text x="952" y="345">admin, admin-v3, agile, API</text><text class="m" x="952" y="363">cùng DC với gateway</text></g>
+<g><rect class="b" x="940" y="402" width="240" height="60"/><text class="t" x="952" y="427">LAN DC</text><text x="952" y="448">Mongo, Kafka, PG, GitLab, K8s</text></g>
+<g><rect class="b" x="940" y="494" width="240" height="56"/><text class="t" x="952" y="518">Internet</text><text x="952" y="538">ra bằng IP 125.212.204.16</text></g>
+</svg></div>
+<figcaption>Nét liền là dữ liệu của người dùng, nét đứt là đăng nhập và quản lý. Cả hai cụm dùng chung authentik và PostgreSQL. Trên màn hình nhỏ, vuốt ngang để xem hết.</figcaption></figure>
+</div></section>
+
+<section class="band alt"><div class="in">
+<h2>Vì sao không vào được admin và admin-v3</h2>
+<div class="path"><b>Laptop dellcuaquang trên cụm DC</b><span>Có nhóm DEVOPS, EXIT-IP-16, AGILE, FILEBROWSER, REPORT, OFFICE-IT. Policy admin của cụm DC cần <code>EXIT-IP-21</code> hoặc <code>ADMIN-RESOURCES</code>.</span><span class="no">Bị chặn 403</span></div>
+<div class="path"><b>Cùng laptop trên cụm cloud</b><span>Đã có nhóm <code>OFFICE-ADMIN</code>, đúng nhóm mà policy admin của cụm cloud cần.</span><span class="yes">Đã có quyền, chưa thử từ laptop</span></div>
+<div class="path"><b>12 thiết bị user cụm DC</b><span>Không thuộc nhóm nào được vào admin, gồm cả laptop trên. Có thể một phần là chủ đích.</span><span class="no">Bị chặn 403</span></div>
+<div class="path"><b>29 trên 109 thiết bị user</b><span>Phiên đăng nhập hết hạn: 15 ở cụm DC, 14 ở cụm cloud. Cả hai cụm bắt đăng nhập lại sau mỗi 24 giờ.</span><span class="no">Mất VPN tới khi đăng nhập lại</span></div>
+<div class="path"><b>Mạng có IPv6</b><span>Gateway trả cả địa chỉ IPv6 của admin, nhưng cả hai web gateway đều không ra được IPv6. Trình duyệt có thể chọn IPv6, rồi bị chặn hoặc phải chờ.</span><span>Nguy cơ, chưa thử trên máy user</span></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Vì sao chậm</h2>
+<div class="two"><div>
+<h3>Trang admin đi vòng qua Singapore</h3>
+<p class="mut">Thời gian chờ phản hồi đầu tiên, trung vị 3 lần đo. Hai đường trả về nội dung giống hệt nhau. API của admin vốn đã đi thẳng, nên phần nhanh hơn là lúc mở trang.</p>
+<div id="bars"></div>
+</div><div>
+<h3>Các nguyên nhân khác</h3>
+<ul>
+<li><b>Exit Node 16 kéo toàn bộ internet của user về DC.</b> Bộ đếm hiện tại của máy này là 309 GB gửi về phía user, còn gw01 là 14 GB. Hai bộ đếm có thể không cùng thời điểm bắt đầu.</li>
+<li><b>Mạng phía user dao động.</b> Cùng một IP 118.70.118.215, có máy ổn định 4 ms, máy khác nhảy từ 25 lên 71 ms trong vài giây. Nhiều khả năng do Wi-Fi hoặc chính máy đó.</li>
+<li><b>VPN lồng VPN.</b> Máy may-tinh-eu tới gateway-vpn-01 qua exit-node-16, trễ 85 đến 98 ms.</li>
+</ul>
+<h3 style="margin-top:18px">Không phải nguyên nhân lúc đo</h3>
+<p>CPU các gateway gần như rảnh, không mất gói khi ping ra ngoài, tải thử đạt 240 đến 370 Mbit/s. Gần như mọi kết nối là trực tiếp, không qua relay. Tôi đo buổi tối, chưa có số liệu giờ cao điểm.</p>
+</div></div>
+</div></section>
+
+<section class="band alt"><div class="in">
+<h2>Phương án đề xuất, theo thứ tự nên làm</h2>
+<ol>
+<li><h3>Cấp quyền admin trong authentik</h3>Thêm tài khoản cần vào admin vào nhóm <code>EXIT-IP-21</code>, rồi đăng nhập lại NetBird. Nhóm này đồng bộ từ authentik, nên sửa trong dashboard NetBird có thể bị ghi đè. Nhóm mở cả 7 trang của cloudflare-web. Hoàn tác: gỡ khỏi nhóm.</li>
+<li><h3>Chốt user nào dùng cụm nào</h3>Đề xuất: văn phòng dùng <code>vpn.vntrip.vn</code>, kỹ thuật dùng <code>vpn-dc.vntrip.vn</code>. Ở cụm DC, các nhóm OFFICE-* có trong danh sách nhưng không gắn policy nào, nên dễ tưởng là đã có quyền.</li>
+<li><h3>Tăng hạn đăng nhập từ 24 giờ lên 7 ngày</h3>Giảm lỗi mất VPN mỗi sáng. Đổi lại, máy bị mất hoặc người nghỉ việc giữ phiên lâu hơn, nên cần khoá tài khoản ngay khi nghỉ. Hoàn tác: đặt lại 24 giờ.</li>
+<li><h3>Cho gateway đi thẳng tới web gốc</h3>Thêm một dòng vào <code>/etc/hosts</code> trên gw01 và cloud gateway:
+<pre>125.212.204.10 admin.vntrip.vn</pre>
+Cách này bỏ vòng Singapore và dự kiến loại luôn địa chỉ IPv6. Đổi lại, truy cập từ VPN không còn qua lớp lọc của Cloudflare. Thử trên gw01 trước. Hoàn tác: xoá dòng đó.</li>
+<li><h3>Chỉ bật Exit Node 16 (gw02) khi thật sự cần IP đó</h3>User chỉ cần admin thì dùng route web, không cần đưa toàn bộ internet qua DC.</li>
+<li><h3>Dùng gw02 làm web gateway dự phòng cho gw01</h3>Thêm <code>exit-node-16</code> làm routing peer thứ hai của CLOUDFLARE-WEB, metric cao hơn gw01. Không cần máy mới: từ gw02 đã vào được admin (200). Hoàn tác: gỡ routing peer này.</li>
+<li><h3>Làm mới gw02</h3>Máy chạy Ubuntu 18.04 với kernel 4.15, đã hết hỗ trợ tiêu chuẩn. Dựng máy mới Ubuntu 24.04 rồi chuyển dần. VPN cũ <code>wg0</code> trên máy này có 47 cấu hình, chỉ 4 cấu hình kết nối trong 7 ngày qua: chuyển 4 người này sang NetBird rồi tắt. Cổng SSH đang mở ra internet, nên giới hạn theo IP.</li>
+<li><h3>Giảm rủi ro ở máy PostgreSQL</h3> Bật mã hoá cho kết nối từ cloud tới PostgreSQL, và dựng bản sao cùng lịch backup: máy DB này đang phục vụ cả hai cụm lẫn authentik.</li>
+<li><h3>Lưu lại rule filebrowser trên gw01</h3>Rule mở filebrowser chưa được lưu nên sẽ mất khi reboot. Dịch vụ nạp iptables ở đó cũng đang lỗi, cần sửa trước lần reboot tới.</li>
+</ol>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Phần chưa kiểm tra được</h2>
+<ul>
+<li>gateway-vpn-02 và hai Nginx 172.16.8.114, .115: SSH không vào được từ laptop. IP của gateway-vpn-02 nhiều khả năng là 172.16.8.157.</li>
+<li>gw02 (125.212.204.16) và 172.16.8.156 là hai máy khác nhau. gw02 có IP LAN 172.16.8.106 và tên <b>exit-node-16</b>. Máy .156 có tên <b>gateway-vpn-01</b>.</li>
+<li>Chưa thấy lịch backup hay bản sao trên máy DB. Có thể backup nằm ở tầng máy ảo, tôi không nhìn thấy.</li>
+<li>Quy tắc chặn IP trên Cloudflare: suy ra từ kết quả 403 và 200, chưa xem cấu hình.</li>
+</ul>
+</div></section>
+<script>{
+const rows=[['gw01',356,41],['exit-node-16',418,37],['gateway-vpn-01',234,22],['cloud gateway',327,95]];
+document.getElementById('bars').innerHTML=rows.map(([n,c,d])=>`<div class="bar"><b>${n}</b><div><div><i style="width:${c/418*62}%"></i>Cloudflare ${c} ms</div><div class="d"><i style="width:${d/418*62}%"></i>đi thẳng ${d} ms</div></div></div>`).join('');
+}</script>
+</body></html>
